@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>概率论实验室 · Probability Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#F4F6FA;--panel:#FFFFFF;--ink:#1B2430;--mute:#5F6B7A;--line:#E1E6EE;--pri:#3B5BDB;--acc:#F76707;--ok:#0CA678;--bad:#E03131;--vio:#7048E8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151B;--panel:#1A2029;--ink:#E7EBF1;--mute:#97A3B3;--line:#2B3441;--pri:#8EA2F7;--acc:#FF9A4D;--ok:#3DD6A6;--bad:#FF7B7B;--vio:#A98BFF}}
+:root[data-theme="dark"]{--bg:#000;--panel:rgba(255,255,255,.045);--ink:#F2F4F8;--mute:#8C95A5;--line:rgba(255,255,255,.14);--pri:#7C9BFF;--acc:#FFC46B;--ok:#4FE3C1;--bad:#FF6B7A;--vio:#B195FF;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:.02em}
+.sub{color:var(--mute);margin:0 0 22px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--pri);border-color:var(--pri);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pane{display:none}.pane.on{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.pane.on{grid-template-columns:1fr}}
+.ctl,.out{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.ctl label{display:block;margin:12px 0 4px;font-weight:600}
+.ctl label small{font-weight:400;color:var(--mute)}
+.ctl input[type=range]{width:100%}
+.ctl input[type=text],.ctl input[type=number]{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.go{margin-top:16px;width:100%;font:inherit;font-weight:600;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.intro{color:var(--mute);margin:0 0 10px;font-size:14px}
+.cv{position:relative;height:300px;margin:10px 0}.cv.sq{height:340px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:12px 0}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+.bar{display:inline-block;width:140px;height:9px;border-radius:5px;background:var(--line);vertical-align:middle;margin-right:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri)}
+.note{font-size:13px;color:var(--mute);margin:6px 0}
+.err{color:var(--bad);margin-top:8px;min-height:1.4em}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+ul.read{padding-left:18px;margin:8px 0}
+footer{margin-top:26px;color:var(--mute);font-size:13px}
+/* ---- 黑底玻璃风格:覆盖实验室区域 ---- */
+html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:'Poppins','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif;background:#000}
+main{padding-top:84px}main h2{font-size:32px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+.ctl,.out{background:var(--panel);border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav#nav button{border:1.5px solid rgba(255,255,255,.32);background:transparent;border-radius:999px;color:#fff;transition:background .25s,color .25s}
+nav#nav button:hover{background:rgba(255,255,255,.12)}nav#nav button[aria-selected="true"]{background:#fff;color:#000;border-color:#fff}
+.go{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.85);border-radius:6px;transition:background .25s,color .25s}.go:hover:not(:disabled){background:#fff;color:#000}
+.ctl input[type=text],.ctl input[type=number],.ctl select{width:100%;font:inherit;padding:6px 8px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#fff;border-radius:8px}
+input[type=range]{accent-color:#fff}.bar i{background:linear-gradient(90deg,var(--pri),var(--acc))}
+/* ---- 首屏:3D 玻璃立方体 ---- */
+.hero{--pad-x:clamp(20px,6.95vw,120px);position:relative;width:100%;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#000}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#scene.dragging{cursor:grabbing}
+.bgtext{position:absolute;inset:0;display:none;place-items:center;text-align:center;font-weight:800;font-size:clamp(60px,12vw,170px);line-height:1.07;color:#e9e9e9}.nogl .bgtext{display:grid}
+.ui{position:absolute;inset:0;pointer-events:none;z-index:2}.ui a,.ui button{pointer-events:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hnav{position:absolute;top:clamp(24px,4.7vh,40px);left:var(--pad-x);right:var(--pad-x);display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:15px;letter-spacing:-.01em}.logo-mark{width:20px;height:40px;background:#fff;border-radius:0 20px 20px 0}.logo b{font-weight:700}.logo span{font-weight:400}
+.hlinks{display:flex;gap:clamp(20px,4.1vw,60px);list-style:none;margin:0;padding:0}.hlinks a{color:#fff;text-decoration:none;font-size:15px;font-weight:500;position:relative}
+.hlinks a::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s ease}.hlinks a:hover::after{transform:scaleX(1);transform-origin:left}
+.arrows{position:absolute;top:18.9%;left:76.7%;display:flex;gap:32px;transform:translate(-19px,-50%)}
+.arrow{width:38px;height:38px;border-radius:50%;border:2.5px solid #fff;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .25s,color .25s}.arrow svg{width:18px;height:18px}.arrow:hover{background:#fff;color:#000}
+.dots{position:absolute;right:calc(var(--pad-x) - 7px);top:49.4%;transform:translateY(-50%);display:flex;flex-direction:column;gap:33px}
+.dot{width:14px;height:14px;padding:0;border-radius:50%;border:2px solid #fff;background:#fff;cursor:pointer;transition:background .25s}.dot.active{background:transparent}
+.tagline{position:absolute;left:var(--pad-x);bottom:clamp(40px,7.5vh,70px);margin:0;font-size:clamp(24px,2.65vw,44px);line-height:1.2;font-weight:300;letter-spacing:-.01em}.tagline strong{font-weight:700;display:block}
+.cta-row{position:absolute;left:45.6%;right:-1vw;top:88.7%;transform:translateY(-50%);display:flex;align-items:center}
+.cta{flex:none;padding:0 15px;height:48px;display:inline-flex;align-items:center;border:1.5px solid rgba(255,255,255,.85);border-radius:6px;background:rgba(0,0,0,.15);color:#fff;font-size:14px;text-decoration:none;cursor:pointer;transition:background .25s,color .25s}.cta:hover{background:#fff;color:#000}
+.cta-line{flex:1;height:1.5px;background:rgba(255,255,255,.8);min-width:40px}
+.count{flex:none;font-size:clamp(140px,19.8vw,360px);font-weight:400;line-height:1;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.9);transform:translateY(6%);user-select:none}
+.loader{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;transition:opacity .6s}.loader.done{opacity:0}
+@media(max-width:900px),(max-aspect-ratio:1/1){.arrows{left:auto;right:var(--pad-x);top:15%;transform:translateY(-50%);gap:14px}.tagline{bottom:clamp(150px,20vh,220px)}.cta-row{left:var(--pad-x);right:-3vw;top:auto;bottom:24px;transform:none}.count{font-size:clamp(120px,22vw,200px)}}
+@media(max-width:640px){.hlinks{gap:16px}.hlinks a,.logo{font-size:13px}.dots{gap:20px;right:16px}.dot{width:10px;height:10px}.cta-row{right:-8vw}.count{font-size:120px}}
+@media(max-width:420px){.hlinks li:nth-child(2){display:none}}
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+<div class="bgtext" aria-hidden="true">Explore<br>Random<br>Worlds</div>
+<canvas id="scene" aria-label="可拖动旋转的玻璃立方体"></canvas>
+<div class="ui">
+<h1 class="sr-only">概率论实验室:用随机模拟看见概率定理</h1>
+<header class="hnav"><a href="#hero" class="logo"><i class="logo-mark"></i><b>Probability</b><span>Lab</span></a>
+<ul class="hlinks"><li><a href="#hero">首页</a></li><li><a href="#lab">实验</a></li><li><a href="#lab" id="goCmp">参数对比</a></li></ul></header>
+<div class="arrows"><button class="arrow" id="prev" aria-label="向左旋转"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="arrow" id="next" aria-label="向右旋转"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+<div class="dots"><button class="dot" aria-label="第 1 页"></button><button class="dot active" aria-label="第 2 页"></button><button class="dot" aria-label="第 3 页"></button></div>
+<p class="tagline">用随机模拟,<br>看见<strong>概率定理。</strong></p>
+<div class="cta-row"><a href="#lab" class="cta">进入实验室</a><span class="cta-line"></span><span class="count" aria-hidden="true">08</span></div>
+<div class="loader" id="loader">Loading</div>
+</div>
+</section>
+<main id="lab">
+<h2>概率论实验室</h2>
+<p class="sub">调一调参数,亲眼看见定理。所有模拟都在你的浏览器里实时运行。</p>
+<nav role="tablist" id="nav"></nav>
+
+<section class="pane on" id="p-lln">
+<div class="ctl">
+<label>事件概率 p <small id="v-lp">0.50</small></label><input id="lp" type="range" min="0.05" max="0.95" step="0.05" value="0.5">
+<label>试验次数 n <small id="v-ln">100,000</small></label><input id="ln" type="range" min="2" max="6" step="0.1" value="5">
+<button class="go" id="g-lln">重新模拟</button>
+</div>
+<div class="out">
+<p class="intro">频率会随试验次数增加而稳定下来,收敛到事件的概率。灰色虚线是理论 ±3σ 范围。</p>
+<div class="cv"><canvas id="c-lln"></canvas></div>
+<div id="r-lln"></div>
+</div>
+</section>
+
+<section class="pane" id="p-pi">
+<div class="ctl">
+<label>投点数 n <small id="v-pn">100,000</small></label><input id="pn" type="range" min="3" max="6" step="0.1" value="5">
+<button class="go" id="g-pi">重新投点</button>
+</div>
+<div class="out">
+<p class="intro">向单位正方形随机投点,落入 1/4 圆内的比例乘以 4 就是 π 的估计。</p>
+<div class="grid2"><div class="cv sq"><canvas id="c-pi1"></canvas></div><div class="cv sq"><canvas id="c-pi2"></canvas></div></div>
+<div id="r-pi"></div>
+</div>
+</section>
+
+<section class="pane" id="p-cmp">
+<div class="ctl">
+<label>事件概率 p <small>0.01 ~ 0.99</small></label><input id="cp" type="number" min="0.01" max="0.99" step="0.01" value="0.5">
+<label>样本量 <small>4~8 个,10~1,000,000,空格分隔</small></label><input id="cs" type="text" value="100 1000 10000 100000">
+<label>每个样本量的轮数 <small id="v-cr">30</small></label><input id="cr" type="range" min="10" max="200" step="5" value="30">
+<button class="go" id="g-cmp">开始对比</button>
+<div class="err" id="e-cmp" role="alert"></div>
+</div>
+<div class="out">
+<p class="intro">每个样本量独立重复多轮,看平均误差和波动如何随样本量缩小。理论上误差大约按 1/√n 下降。</p>
+<div class="grid2"><div class="cv"><canvas id="c-cmp1"></canvas></div><div class="cv"><canvas id="c-cmp2"></canvas></div></div>
+<div id="r-cmp"></div>
+</div>
+</section>
+
+<footer>网页版用 JavaScript 重写了核心模拟,算法与 Python 课程设计一致,但不是同一份代码。吻合程度只是相对误差的直观参考,不是统计显著性检验,也不能证明理论成立。</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=n=>Math.round(n).toLocaleString('en-US'), clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const NOTE='注:吻合程度条根据相对误差 |估计值-理论值| / |理论值| 计算,条越满表示相对误差越小。这只是直观参考,不是统计显著性检验,也不能证明理论成立。';
+const SENOTE='注:标准误是随机抽样带来的典型波动幅度;偏差在 2~3 倍标准误以内,通常只是正常的随机波动。';
+const ch={};let cur='lln';
+function mk(id,cfg){ch[id]&&ch[id].destroy();Chart.defaults.color=css('--mute');Chart.defaults.borderColor=css('--line');ch[id]=new Chart($('#'+id),cfg)}
+const ax=(t,log,min,max)=>({type:log?'logarithmic':'linear',title:{display:!!t,text:t},min,max});
+const opt=(x,y,extra={})=>({responsive:true,maintainAspectRatio:false,animation:false,scales:{x,y},plugins:{legend:{labels:{boxWidth:12,usePointStyle:true}}},...extra});
+const logIdx=(n,k=300)=>{const s=new Set();for(let i=0;i<k;i++)s.add(Math.round(Math.exp(Math.log(n)*i/(k-1))));return[...s].map(v=>Math.min(v,n)-1)};
+function acc(rel){const f=clamp(-Math.log10(Math.max(rel,1e-9))/4,0,1),t=rel<.002?'极其吻合':rel<.01?'高度吻合':rel<.05?'基本吻合':'偏差较大,可增大样本量';
+return `<span class="bar"><i style="width:${(f*100).toFixed(0)}%"></i></span>${t}`}
+function panel(rows,est,th,se,na){let h='<dl>'+rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');let n=[];
+if(na){h+='<dt>吻合程度</dt><dd>不适用</dd>';n.push('吻合程度不适用:'+na)}else if(Math.abs(th)>=.01){const r=Math.abs(est-th)/Math.abs(th);h+=`<dt>相对误差</dt><dd>${(r*100).toFixed(3)}%</dd><dt>吻合程度</dt><dd>${acc(r)}</dd>`;n.push(NOTE)}
+else{h+='<dt>吻合程度</dt><dd>不适用</dd>';n.push('吻合程度不适用:理论值接近 0,相对误差会被放大,请直接看绝对误差。')}
+if(se){h+=`<dt>偏差/标准误</dt><dd>${(Math.abs(est-th)/se).toFixed(2)} 倍(标准误 ${se.toPrecision(4)})</dd>`;n.push(SENOTE)}
+return h+'</dl>'+n.map(t=>`<p class="note">${t}</p>`).join('')}
+const tick=()=>new Promise(r=>setTimeout(r,20));
+
+/* ---------- 大数定律 ---------- */
+function runLLN(){const p=+$('#lp').value,n=Math.round(10**+$('#ln').value),sel=logIdx(n),fin=[];
+const sets=[0,1,2].map(()=>{let c=0,k=0;const y=[];for(let i=0;i<n;i++){if(Math.random()<p)c++;if(i===sel[k]){y.push({x:i+1,y:c/(i+1)});k++}}fin.push(c/n);return y});
+const sd=sel.map(i=>3*Math.sqrt(p*(1-p)/(i+1))),xs=sel.map(i=>i+1);
+const cols=[css('--pri'),css('--acc'),css('--ok')];
+mk('c-lln',{type:'line',data:{datasets:[
+...sets.map((d,i)=>({label:'独立序列 '+(i+1),data:d,borderColor:cols[i],borderWidth:1.4,pointRadius:0})),
+{label:'理论概率 p',data:xs.map(x=>({x,y:p})),borderColor:css('--ink'),borderDash:[6,4],borderWidth:1.2,pointRadius:0},
+{label:'理论 ±3σ',data:xs.map((x,i)=>({x,y:p+sd[i]})),borderColor:css('--mute'),borderDash:[2,3],borderWidth:1,pointRadius:0},
+{label:'',data:xs.map((x,i)=>({x,y:p-sd[i]})),borderColor:css('--mute'),borderDash:[2,3],borderWidth:1,pointRadius:0}]},
+options:opt(ax('试验次数 n(对数坐标)',true),ax('事件发生的频率',false,Math.max(0,p-.25),Math.min(1,p+.25)),{plugins:{legend:{labels:{filter:i=>i.text!=='',boxWidth:12}}}})});
+$('#r-lln').innerHTML=panel([['序列 1 最终频率',fin[0].toFixed(5)],['序列 2 最终频率',fin[1].toFixed(5)],['序列 3 最终频率',fin[2].toFixed(5)],['理论概率',p.toFixed(5)]],fin[0],p,Math.sqrt(p*(1-p)/n))}
+
+/* ---------- 估 π ---------- */
+function runPi(){const n=Math.round(10**+$('#pn').value),sel=logIdx(n),q=Math.PI/4,show=Math.min(n,3000),inn=[],out=[],cv=[];let c=0,k=0;
+for(let i=0;i<n;i++){const x=Math.random(),y=Math.random(),ins=x*x+y*y<=1;if(ins)c++;if(i<show)(ins?inn:out).push({x,y});if(i===sel[k]){cv.push({x:i+1,y:4*c/(i+1)});k++}}
+const est=4*c/n,t=Array.from({length:60},(_,i)=>{const a=i/59*Math.PI/2;return{x:Math.cos(a),y:Math.sin(a)}});
+mk('c-pi1',{type:'scatter',data:{datasets:[{label:'圆内',data:inn,backgroundColor:css('--pri'),pointRadius:1.6},{label:'圆外',data:out,backgroundColor:css('--acc'),pointRadius:1.6},{label:'',data:t,type:'line',borderColor:css('--ink'),borderWidth:1.4,pointRadius:0}]},
+options:opt(ax('',false,0,1),ax('',false,0,1),{aspectRatio:1,plugins:{legend:{labels:{filter:i=>i.text!=='',boxWidth:10}}}})});
+mk('c-pi2',{type:'line',data:{datasets:[{label:'π 的估计值',data:cv,borderColor:css('--pri'),borderWidth:1.4,pointRadius:0},{label:'真实 π',data:cv.map(d=>({x:d.x,y:Math.PI})),borderColor:css('--acc'),borderDash:[6,4],borderWidth:1.4,pointRadius:0}]},
+options:opt(ax('投点数 n(对数坐标)',true),ax('',false,2.9,3.4))});
+$('#r-pi').innerHTML=panel([['π 的估计值',est.toFixed(6)],['真实值',Math.PI.toFixed(6)],['绝对误差',Math.abs(est-Math.PI).toFixed(6)]],est,Math.PI,4*Math.sqrt(q*(1-q)/n))}
+
+/* ---------- 参数对比分析 ---------- */
+function parseSizes(s){const tk=s.trim().split(/[\s,;、]+/).filter(Boolean);if(!tk.length)throw'没有输入任何样本量';const set=new Set();
+for(const t of tk){const v=Number(t);if(!isFinite(v))throw`“${t}”不是数字(请用空格分隔,不要用千分位逗号)`;if(!Number.isInteger(v))throw`“${t}”不是整数`;if(v<10||v>1e6)throw`${fmt(v)} 超出范围,样本量需在 10~1,000,000 之间`;set.add(v)}
+if(set.size<4)throw`至少需要 4 个不同的样本量,现在只有 ${set.size} 个`;if(set.size>8)throw`最多 8 个样本量,现在有 ${set.size} 个`;return[...set].sort((a,b)=>a-b)}
+async function runCmp(){const e=$('#e-cmp'),btn=$('#g-cmp');e.textContent='';let sizes,p=+$('#cp').value,R=+$('#cr').value;
+try{if(!(p>=.01&&p<=.99))throw'事件概率 p 需在 0.01~0.99 之间';sizes=parseSizes($('#cs').value);
+const allow=Math.floor(5e7/sizes.reduce((a,b)=>a+b,0));if(allow<10)throw'样本量太大,即使只模拟 10 轮也超过计算量上限,请减小最大样本量';
+if(R>allow){R=allow;e.textContent=`计算量超过上限,已把轮数自动减为 ${R}`}}catch(m){e.textContent=m;return}
+btn.disabled=true;btn.textContent='计算中…';await tick();
+const res=sizes.map(n=>Array.from({length:R},()=>{let c=0;for(let i=0;i<n;i++)if(Math.random()<p)c++;return c/n}));
+const rows=sizes.map((n,i)=>{const a=res[i],m=a.reduce((x,y)=>x+y,0)/R;return{n,m,err:a.reduce((x,y)=>x+Math.abs(y-p),0)/R,sd:Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(R-1)),se:Math.sqrt(p*(1-p)/n)}});
+const lx=rows.map(r=>Math.log10(r.n)),ly=rows.map(r=>Math.log10(r.err)),mx=lx.reduce((a,b)=>a+b)/lx.length,my=ly.reduce((a,b)=>a+b)/ly.length;
+const slope=lx.reduce((s,x,i)=>s+(x-mx)*(ly[i]-my),0)/lx.reduce((s,x)=>s+(x-mx)**2,0);
+const cols=[css('--pri'),css('--acc'),css('--ok'),css('--vio'),css('--bad')],ds=[{label:'每一轮的估计值',data:sizes.flatMap((n,i)=>res[i].map((y,j)=>({x:n*(1+(j/(R-1)-.5)*.24),y}))),backgroundColor:css('--pri')+'66',pointRadius:2.2},
+{label:'平均值 ±1 个标准差',data:rows.map(r=>({x:r.n,y:r.m})),backgroundColor:css('--acc'),pointStyle:'rectRot',pointRadius:6},
+...rows.map(r=>({label:'',data:[{x:r.n,y:r.m-r.sd},{x:r.n,y:r.m+r.sd}],type:'line',borderColor:css('--acc'),borderWidth:1.6,pointRadius:0})),
+{label:'理论概率 p = '+p,data:[{x:sizes[0]*.8,y:p},{x:sizes[sizes.length-1]*1.25,y:p}],type:'line',borderColor:css('--ink'),borderDash:[6,4],borderWidth:1.2,pointRadius:0}];
+const lf=i=>i.text!=='';
+mk('c-cmp1',{type:'scatter',data:{datasets:ds},options:opt(ax('样本量 n(对数坐标)',true),ax('估计值'),{plugins:{legend:{labels:{filter:lf,boxWidth:10,usePointStyle:true}}}})});
+const xs=Array.from({length:40},(_,i)=>sizes[0]*(sizes[sizes.length-1]/sizes[0])**(i/39));
+mk('c-cmp2',{type:'line',data:{datasets:[{label:'理论参考 ≈ 0.8×标准误(∝ 1/√n)',data:xs.map(x=>({x,y:.7979*Math.sqrt(p*(1-p)/x)})),borderColor:css('--acc'),borderDash:[6,4],borderWidth:1.6,pointRadius:0},
+{label:'平均绝对误差',data:rows.map(r=>({x:r.n,y:r.err})),borderColor:css('--pri'),borderWidth:2,pointRadius:4},
+{label:'标准差',data:rows.map(r=>({x:r.n,y:r.sd})),borderColor:css('--vio'),borderDash:[2,3],borderWidth:1.4,pointRadius:3}]},
+options:opt(ax('样本量 n',true),{type:'logarithmic',title:{display:true,text:'误差 / 标准差'}})});
+const f=rows[0],l=rows[rows.length-1],rises=rows.slice(1).findIndex((r,i)=>r.err>rows[i].err),L=[];
+if(l.err<f.err){L.push(`样本量从 ${fmt(f.n)} 增加到 ${fmt(l.n)},平均绝对误差由 ${f.err.toFixed(5)} 降到 ${l.err.toFixed(5)}(缩小为原来的 ${(l.err/f.err*100).toFixed(1)}%)。`);
+L.push(rises<0?'误差随样本量增加逐档下降。':`整体呈下降趋势,但 n = ${fmt(rows[rises].n)} → ${fmt(rows[rises+1].n)} 时误差反而略有回升:每个样本量只重复了${R}轮,随机波动暂时盖过了趋势。`)}
+else L.push(`本次结果中,最大样本量的平均误差(${l.err.toFixed(5)})没有比最小样本量(${f.err.toFixed(5)})更小,趋势并不明显。这通常是轮数太少或事件太罕见造成的随机波动,可以增加轮数后重做。`);
+L.push(Math.abs(slope+.5)<=.15?`双对数坐标下误差曲线的拟合斜率为 ${slope.toFixed(2)},接近理论值 -0.5:样本量扩大 100 倍,误差大约缩小为原来的 1/10。`:`误差曲线的拟合斜率为 ${slope.toFixed(2)},与理论值 -0.5 有一定差距;轮数较少时斜率本身估计得不稳定,可增加轮数再看。`);
+L.push(l.sd<f.sd?'各轮估计值之间的标准差也随样本量变小,说明不同轮次的结果越来越集中。':'本次结果中标准差没有随样本量变小,可能是轮数太少,建议增加轮数。');
+const small=sizes.filter(n=>n*Math.min(p,1-p)<10);if(small.length)L.push(`n = ${small.map(fmt).join('、')} 时事件发生次数太少(约不足 10 次),误差分布不对称,理论参考线只能作粗略对照。`);
+L.push(`每个样本量只重复了${R}轮,换一次运行结果会略有不同;以上解读基于本次运行的实际数据。`);
+$('#r-cmp').innerHTML='<table><tr><th>样本量 n</th><th>平均估计</th><th>平均绝对误差</th><th>标准差</th><th>理论标准误</th></tr>'+rows.map(r=>`<tr><td>${fmt(r.n)}</td><td>${r.m.toFixed(5)}</td><td>${r.err.toFixed(5)}</td><td>${r.sd.toFixed(5)}</td><td>${r.se.toFixed(5)}</td></tr>`).join('')+'</table><ul class="read">'+L.map(t=>`<li>${t}</li>`).join('')+'</ul>';
+btn.disabled=false;btn.textContent='开始对比'}
+
+/* ---------- 交互 ---------- */
+const v=i=>+$('#'+i).value,erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y},
+Phi=x=>.5*(1+erf(x/Math.SQRT2)),npdf=(x,m=0,s=1)=>Math.exp(-((x-m)**2)/(2*s*s))/(s*2.5066282746),gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283185307*Math.random()),
+LF={plugins:{legend:{labels:{filter:i=>i.text!=='',boxWidth:10,usePointStyle:true}}}},NOLEG={plugins:{legend:{display:false}}};
+function hist(a,lo,hi,k){const c=new Array(k).fill(0),w=(hi-lo)/k;for(const x of a){const j=Math.floor((x-lo)/w);if(j>=0&&j<k)c[j]++}return c.map((n,j)=>({x:lo+(j+.5)*w,y:n/(a.length*w)}))}
+/* 中心极限定理 */
+const SM=[()=>Math.random(),()=>-Math.log(1-Math.random()),()=>Math.random()<.3?1:0],MV=[[.5,1/12],[1,1],[.3,.21]];
+function zs(d,n,m){const[mu,va]=MV[d],z=new Float64Array(m);for(let i=0;i<m;i++){let s=0;for(let j=0;j<n;j++)s+=SM[d]();z[i]=(s-n*mu)/Math.sqrt(n*va)}return z}
+function ks(z){z.sort();const m=z.length;let r=0;for(let i=0;i<m;i++){const c=Phi(z[i]);r=Math.max(r,(i+1)/m-c,c-i/m)}return r}
+function runClt(){const d=v('cd'),n=v('cn'),m=20000,h=hist(zs(d,n,m),-4,4,40),xs=Array.from({length:81},(_,i)=>-4+i/10);
+mk('c-clt1',{type:'bar',data:{datasets:[{label:'标准化和',data:h,backgroundColor:css('--pri')+'cc',barPercentage:1,categoryPercentage:1},{type:'line',label:'N(0,1) 密度',data:xs.map(x=>({x,y:npdf(x)})),borderColor:css('--acc'),borderWidth:2,pointRadius:0}]},options:opt(ax('',false,-4,4),ax('密度'))});
+$('#r-clt').innerHTML=panel([1,2,5,30].map(k=>[`KS 距离 (n=${k})`,ks(zs(d,k,m)).toFixed(4)]),undefined,0,0,'KS 距离本身就是与正态分布的距离,越小越接近正态,没有需要比较的理论值。')}
+/* 计算定积分 */
+const IF=[['sin(x) 在 [0, π]',Math.sin,0,Math.PI,2],['exp(-x²) 在 [0, 1]',x=>Math.exp(-x*x),0,1,.746824132812427],['1/(1+x²) 在 [0, 1]',x=>1/(1+x*x),0,1,Math.PI/4],['x² 在 [0, 2]',x=>x*x,0,2,8/3]];
+function runInt(){const[,f,a,b,T]=IF[v('if')],n=Math.round(10**v('in')),sel=logIdx(n),er=[];let s=0,s2=0,k=0;
+for(let i=0;i<n;i++){const y=f(a+(b-a)*Math.random());s+=y;s2+=y*y;if(i===sel[k]){er.push({x:i+1,y:Math.abs((b-a)*s/(i+1)-T)+1e-12});k++}}
+const est=(b-a)*s/n,c=(b-a)*Math.sqrt(Math.max(s2/n-(s/n)**2,0));
+mk('c-int1',{type:'line',data:{datasets:[{label:'实际误差 |估计值-真值|',data:er,borderColor:css('--pri'),borderWidth:1.2,pointRadius:0},{label:'理论参考 O(1/√n)',data:er.map(d=>({x:d.x,y:c/Math.sqrt(d.x)})),borderColor:css('--acc'),borderDash:[6,4],borderWidth:1.6,pointRadius:0}]},options:opt(ax('随机点数 n',true),{type:'logarithmic',title:{display:true,text:'绝对误差'}})});
+$('#r-int').innerHTML=panel([['积分估计值',est.toFixed(6)],['精确值',T.toFixed(6)]],est,T,c/Math.sqrt(n))}
+/* 生日悖论 */
+const bth=k=>{let p=1;for(let i=0;i<k;i++)p*=(365-i)/365;return 1-p};
+function bsim(k,N){const s=new Uint8Array(365);let d=0;for(let t=0;t<N;t++){s.fill(0);for(let i=0;i<k;i++){const b=Math.random()*365|0;if(s[b]){d++;break}s[b]=1}}return d/N}
+function runBd(){const k=v('bk'),N=v('bt'),sim=bsim(k,N),th=bth(k),cv=[],pts=[];let k50=0;
+for(let i=1;i<=100;i++){const t=bth(i);cv.push({x:i,y:t});if(!k50&&t>.5)k50=i;if(i%5===0)pts.push({x:i,y:bsim(i,3000)})}
+mk('c-bd1',{type:'line',data:{datasets:[{label:'理论概率',data:cv,borderColor:css('--pri'),borderWidth:2,pointRadius:0},{type:'scatter',label:'模拟频率(每点 3000 次)',data:pts,backgroundColor:css('--ok'),pointRadius:4},{type:'scatter',label:'你的实验',data:[{x:k,y:sim}],backgroundColor:css('--acc'),pointStyle:'star',pointRadius:11}]},options:opt(ax('人数 k',false,0,100),ax('至少两人同一天生日的概率',false,0,1))});
+$('#r-bd').innerHTML=panel([['模拟频率',sim.toFixed(5)],['理论概率',th.toFixed(5)],['首次超过 50% 的人数',k50]],sim,th,Math.sqrt(th*(1-th)/N))}
+/* 分布抽样 */
+const DS=[{n:'二项分布 B(n, p)',a:['参数 n',1,200,1,20],b:['参数 p',.01,.99,.01,.3]},{n:'泊松分布 P(λ)',a:['参数 λ',.1,50,.1,4]},{n:'指数分布 Exp(λ)',a:['参数 λ',.1,20,.1,1]},{n:'正态分布 N(μ, σ²)',a:['参数 μ',-100,100,1,0],b:['参数 σ',.1,50,.1,1]}];
+function setDist(){const d=DS[v('dd')];[['da',d.a],['db',d.b]].forEach(([id,c])=>{const e=$('#'+id),l=e.previousElementSibling;l.style.display=e.style.display=c?'':'none';if(c){e.min=c[1];e.max=c[2];e.step=c[3];e.value=c[4];l.firstChild.textContent=c[0]+' ';$('#v-'+id).textContent=c[4]}})}
+function runDist(){const d=v('dd'),A=v('da'),B=v('db'),N=Math.round(10**v('dn')),x=new Float64Array(N);let s=0,s2=0,mn=1e18,mx=-1e18;
+for(let i=0;i<N;i++){let y=0;if(d===0){for(let j=0;j<A;j++)if(Math.random()<B)y++}else if(d===1){const L=Math.exp(-A);let p=1;do{y++;p*=Math.random()}while(p>L);y--}else if(d===2)y=-Math.log(1-Math.random())/A;else y=B*gauss()+A;x[i]=y;s+=y;s2+=y*y;if(y<mn)mn=y;if(y>mx)mx=y}
+const m=s/N,sv=(s2-N*m*m)/(N-1),[mt,vt]=[[A*B,A*B*(1-B)],[A,A],[1/A,1/A/A],[A,B*B]][d],ds=[];
+if(d<2){const K=d===0?A:mx+1,cnt=new Array(K+1).fill(0);for(const y of x)cnt[y]++;let lp=d===0?A*Math.log(1-B):-A;const bars=[],pm=[];
+for(let k=0;k<=K;k++){if(k>0)lp+=d===0?Math.log((A-k+1)/k)+Math.log(B/(1-B)):Math.log(A/k);bars.push({x:k,y:cnt[k]/N});pm.push({x:k,y:Math.exp(lp)})}
+ds.push({type:'bar',label:'样本频率',data:bars,backgroundColor:css('--pri')+'cc'},{type:'line',label:'理论分布律',data:pm,borderColor:css('--acc'),pointRadius:3,borderWidth:1.4})}
+else{const lo=d===2?0:mn,pd=Array.from({length:200},(_,i)=>{const t=lo+(mx-lo)*i/199;return{x:t,y:d===2?A*Math.exp(-A*t):npdf(t,A,B)}});
+ds.push({type:'bar',label:'样本直方图',data:hist(x,lo,mx,60),backgroundColor:css('--pri')+'cc',barPercentage:1,categoryPercentage:1},{type:'line',label:'理论密度',data:pd,borderColor:css('--acc'),pointRadius:0,borderWidth:2})}
+mk('c-dist1',{type:'bar',data:{datasets:ds},options:opt(ax('取值'),ax('概率 / 密度'))});
+$('#r-dist').innerHTML=panel([['样本均值',m.toFixed(5)],['理论均值',mt.toFixed(5)],['样本方差',sv.toFixed(5)],['理论方差',vt.toFixed(5)]],m,mt,Math.sqrt(vt/N),'均值的相对误差取决于数值的零点位置:把 μ 从 0.5 改成 100,同样的抽样质量会得到完全不同的相对误差。请改看偏差/标准误。')}
+/* 赌徒破产 */
+const gth=(a,N,p)=>{if(Math.abs(p-.5)<1e-9)return a/N;const r=(1-p)/p;return(1-r**a)/(1-r**N)};
+function grec(a,N,p){const r=(1-p)/p,d=i=>i===1?1:r*d(i-1),t=k=>k===0?0:t(k-1)+d(k);return t(a)/t(N)}
+function runGm(){const a=v('ga'),N=Math.max(v('gN'),a+1),p=v('gp'),T=v('gt');let w=0,u=0;
+for(let t=0;t<T;t++){let c=a,s=0;while(c>0&&c<N&&s<50000){c+=Math.random()<p?1:-1;s++}if(c>=N)w++;else if(c>0)u++}
+const fin=T-u,sim=w/fin,rec=grec(a,N,p),th=gth(a,N,p),cols=[css('--pri'),css('--acc'),css('--ok'),css('--vio'),css('--mute')],
+paths=cols.map(()=>{const y=[{x:0,y:a}];let c=a;while(c>0&&c<N&&y.length<3000){c+=Math.random()<p?1:-1;y.push({x:y.length,y:c})}return y}),L=Math.max(...paths.map(y=>y.length));
+mk('c-gm1',{type:'line',data:{datasets:[...paths.map((y,i)=>({label:'',data:y,borderColor:cols[i],borderWidth:1.2,pointRadius:0})),{label:'目标 N = '+N,data:[{x:0,y:N},{x:L,y:N}],borderColor:css('--ok'),borderDash:[6,4],pointRadius:0},{label:'破产',data:[{x:0,y:0},{x:L,y:0}],borderColor:css('--bad'),borderDash:[6,4],pointRadius:0}]},options:opt(ax('局数',false),ax('当前资金'),LF)});
+mk('c-gm2',{type:'bar',data:{labels:['模拟频率','递归','闭式公式'],datasets:[{data:[sim,rec,th],backgroundColor:[css('--pri'),css('--vio'),css('--ok')]}]},options:opt({},ax('到达目标的概率',false,0,1.05),NOLEG)});
+$('#r-gm').innerHTML=panel([['模拟频率',sim.toFixed(5)],['递归求解',rec.toFixed(5)],['闭式公式',th.toFixed(5)]],sim,th,Math.sqrt(th*(1-th)/fin))}
+/* 贝叶斯检测 */
+function runBy(){const pr=10**v('bp'),sn=v('bs'),sp=v('bc'),n=1e6;let tp=0,fp=0,fn=0,tn=0;
+for(let i=0;i<n;i++){const sick=Math.random()<pr,pos=sick?Math.random()<sn:Math.random()>=sp;if(sick){pos?tp++:fn++}else{pos?fp++:tn++}}
+const m=tp+fp,th=sn*pr/(sn*pr+(1-sp)*(1-pr));
+mk('c-by1',{type:'bar',data:{labels:['真阳性(患病且阳性)','假阳性(健康却阳性)','假阴性(患病却阴性)','真阴性(健康且阴性)'],datasets:[{data:[tp,fp,fn,tn],backgroundColor:[css('--bad'),css('--acc'),css('--vio'),css('--ok')]}]},options:opt({},{type:'logarithmic',min:1,title:{display:true,text:'人数(对数坐标)'}},NOLEG)});
+$('#r-by').innerHTML=m?panel([['阳性者真患病比例(模拟)',(tp/m).toFixed(5)],['贝叶斯公式',th.toFixed(5)],['阳性共',fmt(m)+' 人,其中真患病 '+fmt(tp)+' 人']],tp/m,th,Math.sqrt(th*(1-th)/m))+`<p class="note">结论:即使检测很准确,患病率只有 ${(pr*100).toPrecision(2)}% 时,阳性者里真正患病的也只有约 ${(th*100).toFixed(1)}%。</p>`+(m<30?`<p class="note">阳性人数只有 ${m},样本太少,模拟结果不稳定。</p>`:''):'<p class="note">本次模拟没有出现阳性结果,请提高患病率。</p>'}
+const run={lln:runLLN,clt:runClt,pi:runPi,int:runInt,bd:runBd,dist:runDist,gm:runGm,by:runBy,cmp:runCmp};
+/* 新增面板的生成器 */
+const SL=(id,l,min,max,step,v,f)=>({id,l,min,max,step,v,f}),SEL=(id,l,opts)=>({id,l,opts}),L10=x=>fmt(10**x);
+function pane(id,intro,ctls,nc,auto){const s=document.createElement('section');s.className='pane';s.id='p-'+id;
+s.innerHTML=`<div class="ctl">${ctls.map(c=>c.opts?`<label>${c.l}</label><select id="${c.id}">${c.opts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select>`:`<label>${c.l} <small id="v-${c.id}"></small></label><input id="${c.id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.v}">`).join('')}<button class="go" id="g-${id}">重新模拟</button></div><div class="out"><p class="intro">${intro}</p>${nc>1?`<div class="grid2"><div class="cv"><canvas id="c-${id}1"></canvas></div><div class="cv"><canvas id="c-${id}2"></canvas></div></div>`:`<div class="cv"><canvas id="c-${id}1"></canvas></div>`}<div id="r-${id}"></div></div>`;
+document.querySelector('footer').before(s);
+ctls.forEach(c=>{const e=$('#'+c.id),sh=()=>{if(c.f)$('#v-'+c.id).textContent=c.f(+e.value)};sh();e.addEventListener('input',()=>{sh();if(auto)run[id]()})});
+$('#g-'+id).onclick=()=>run[id]()}
+pane('clt','n 个独立同分布变量之和,标准化后会越来越像正态分布。n 越大,直方图越贴合红色的 N(0,1) 曲线,KS 距离越小。',[SEL('cd','单个变量的分布',['均匀分布 U(0,1)','指数分布 Exp(1)','伯努利分布 B(1,0.3)']),SL('cn','求和个数 n',1,50,1,30,x=>x)],1);
+pane('int','∫f(x)dx = (b-a)·E[f(X)],用随机点的函数值平均来估计积分,误差按 1/√n 缩小。',[SEL('if','被积函数',IF.map(f=>f[0])),SL('in','随机点数 n',3,6,.1,5,L10)],1);
+pane('bd','k 个人中至少两人生日相同的概率:23 人时就超过 50%。',[SL('bk','班级人数 k',2,100,1,23,x=>x),SL('bt','模拟次数',1000,100000,1000,20000,fmt)],1);
+pane('dist','对分布抽样后,直方图应贴合理论曲线,样本均值和方差应接近理论值。',[SEL('dd','分布',DS.map(d=>d.n)),SL('da','',1,200,1,20,x=>x),SL('db','',.01,.99,.01,.3,x=>x),SL('dn','抽样样本量',3,5.3,.1,4.7,L10)],1);
+$('#dd').addEventListener('change',()=>{setDist();runDist()});setDist();
+pane('gm','每局赢 1 元的概率为 p。初始资金 a,到达目标 N 就收手,降到 0 即破产。比较模拟、递归和闭式公式三种结果。',[SL('ga','初始资金 a',1,99,1,10,x=>x),SL('gN','目标资金 N',2,100,1,20,x=>x),SL('gp','每局获胜概率 p',.05,.95,.01,.5,x=>x.toFixed(2)),SL('gt','模拟次数',1000,20000,1000,10000,fmt)],2);
+pane('by','检测呈阳性,真的患病吗?拖动滑块,结果实时更新。',[SL('bp','患病率',-4,-.3,.05,-2,x=>(10**x*100).toPrecision(2)+'%'),SL('bs','灵敏度',.5,.999,.001,.95,x=>x.toFixed(3)),SL('bc','特异度',.5,.999,.001,.95,x=>x.toFixed(3))],1,true);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{cur=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+cur));if(!ch['c-'+(cur==='lln'?'lln':cur==='pi'?'pi1':'cmp1')])run[cur]()});
+$('#lp').oninput=e=>{$('#v-lp').textContent=(+e.target.value).toFixed(2)};$('#ln').oninput=e=>{$('#v-ln').textContent=fmt(10**+e.target.value)};
+$('#pn').oninput=e=>{$('#v-pn').textContent=fmt(10**+e.target.value)};$('#cr').oninput=e=>{$('#v-cr').textContent=e.target.value};
+$('#g-lln').onclick=runLLN;$('#g-pi').onclick=runPi;$('#g-cmp').onclick=runCmp;
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>run[cur]());
+const NAV=[['lln','大数定律'],['clt','中心极限定理'],['pi','估 π'],['int','计算定积分'],['bd','生日悖论'],['dist','分布抽样'],['gm','赌徒破产'],['by','贝叶斯检测'],['cmp','参数对比分析']],seen={lln:1},nav=$('#nav');
+NAV.forEach(([t,n],i)=>{const b=document.createElement('button');b.setAttribute('role','tab');b.textContent=n;b.setAttribute('aria-selected',i===0);
+b.onclick=()=>{cur=t;nav.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(!seen[t]){seen[t]=1;run[t]()}};nav.append(b)});
+runLLN();
+</script>
+<script>setTimeout(()=>{if(!window.__heroOK){document.getElementById('hero').classList.add('nogl');document.getElementById('loader').textContent='3D 不可用,已显示静态版'}},7000)</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const hero=document.getElementById('hero'),cvs=document.getElementById('scene'),loader=document.getElementById('loader'),LINES=['Explore','Random','Worlds'];
+const fail=()=>{hero.classList.add('nogl');loader.textContent='3D 不可用,已显示静态版'};
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:false})}catch(e){fail();throw e}
+renderer.setClearColor(0x000000);renderer.outputColorSpace=THREE.SRGBColorSpace;
+const cam=new THREE.PerspectiveCamera(30,1,.1,100);cam.position.set(0,0,10);cam.lookAt(0,0,0);
+/* 背景大标题:画到 2D 画布,再作为纹理交给玻璃折射 */
+const tc=document.createElement('canvas'),tx=tc.getContext('2d'),tex=new THREE.CanvasTexture(tc);tex.colorSpace=THREE.SRGBColorSpace;tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.generateMipmaps=false;
+function drawText(W,H,D){const mob=W<768||W/H<1;tc.width=Math.round(W*D);tc.height=Math.round(H*D);tx.fillStyle='#000';tx.fillRect(0,0,tc.width,tc.height);tx.scale(D,D);
+let fs=Math.min(H*.21,W*(mob?.21:.118));tx.font=`800 ${fs}px Poppins`;const wm=Math.max(...LINES.map(l=>tx.measureText(l).width)),lim=W*(mob?.9:.5);if(wm>lim){fs*=lim/wm;tx.font=`800 ${fs}px Poppins`}
+tx.fillStyle='#e9e9e9';tx.textAlign='center';tx.textBaseline='alphabetic';const cx=W*(mob?.5:.505),cy=H*(mob?.45:.468),gap=fs*1.07,cap=fs*.7;LINES.forEach((l,i)=>tx.fillText(l,cx,cy+cap/2+(i-1)*gap));tex.needsUpdate=true}
+const bgScene=new THREE.Scene(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{uTex:{value:tex}},
+vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+fragmentShader:`uniform sampler2D uTex;varying vec2 vUv;void main(){gl_FragColor=texture2D(uTex,vUv);
+#include <colorspace_fragment>
+}`,depthTest:false,depthWrite:false}));quad.frustumCulled=false;bgScene.add(quad);
+/* 玻璃材质:屏幕空间折射 + 六段色散 */
+const VS=`varying vec3 vNormal;varying vec3 vEye;void main(){vec4 w=modelMatrix*vec4(position,1.);vec4 mv=viewMatrix*w;gl_Position=projectionMatrix*mv;vNormal=normalize(normalMatrix*normal);vEye=normalize(mv.xyz);}`;
+const FS=`precision highp float;uniform sampler2D uTexture;uniform vec2 uResolution;uniform float uIorR,uIorY,uIorG,uIorC,uIorB,uIorP,uRefractPower,uChromatic,uSaturation,uShininess,uDiffuseness,uFresnelPower,uBackside;uniform vec3 uLight;varying vec3 vNormal;varying vec3 vEye;
+float spec(vec3 n,vec3 l,vec3 v,float sh,float df){vec3 h=normalize(l+v);return pow(max(dot(n,h),0.),sh)+max(0.,dot(n,l))*df;}
+vec3 T(vec2 uv,vec3 r,float k,float s){return texture2D(uTexture,uv+r.xy*(uRefractPower+s*k)*uChromatic).rgb;}
+void main(){vec2 uv=gl_FragCoord.xy/uResolution;vec3 n=normalize(vNormal);if(uBackside>.5)n=-n;vec3 eye=normalize(vEye);vec3 col=vec3(0.);
+for(int i=0;i<16;i++){float s=float(i)/16.*.045;
+vec3 rR=refract(eye,n,1./uIorR),rY=refract(eye,n,1./uIorY),rG=refract(eye,n,1./uIorG),rC=refract(eye,n,1./uIorC),rB=refract(eye,n,1./uIorB),rP=refract(eye,n,1./uIorP);
+float r=T(uv,rR,1.,s).x*.5;vec3 ty=T(uv,rY,1.,s);float y=(ty.x*2.+ty.y*2.-ty.z)/6.;float g=T(uv,rG,2.,s).y*.5;vec3 tc2=T(uv,rC,2.5,s);float c=(tc2.y*2.+tc2.z*2.-tc2.x)/6.;float b=T(uv,rB,3.,s).z*.5;vec3 tp=T(uv,rP,1.,s);float p=(tp.z*2.+tp.x*2.-tp.y)/6.;
+col+=vec3(r+(2.*p+2.*y-c)/3.,g+(2.*y+2.*c-p)/3.,b+(2.*c+2.*p-y)/3.);}
+col/=16.;float lu=dot(col,vec3(.2125,.7154,.0721));col=mix(vec3(lu),col,uSaturation);
+float bk=uBackside>.5?.35:1.;vec3 v=-eye;float sp=spec(n,normalize(-uLight),v,uShininess,uDiffuseness)+.6*spec(n,normalize(vec3(1.,1.,-1.)),v,uShininess*.6,uDiffuseness*.5);col+=sp*bk;
+float f=pow(1.+dot(eye,n),uFresnelPower);col=mix(col,vec3(1.),f*(uBackside>.5?.25:.55));col+=vec3(.004,.005,.007);gl_FragColor=vec4(col,1.);
+#include <colorspace_fragment>
+}`;
+const U=rp=>({uTexture:{value:null},uResolution:{value:new THREE.Vector2(1,1)},uIorR:{value:1.15},uIorY:{value:1.16},uIorG:{value:1.18},uIorC:{value:1.22},uIorB:{value:1.22},uIorP:{value:1.22},uRefractPower:{value:rp},uChromatic:{value:.5},uSaturation:{value:1.08},uShininess:{value:90},uDiffuseness:{value:.02},uFresnelPower:{value:5},uLight:{value:new THREE.Vector3(-1,1,1)},uBackside:{value:rp===.22?1:0}});
+const frontMat=new THREE.ShaderMaterial({uniforms:U(.3),vertexShader:VS,fragmentShader:FS,side:THREE.FrontSide}),backMat=new THREE.ShaderMaterial({uniforms:U(.22),vertexShader:VS,fragmentShader:FS,side:THREE.BackSide});
+const rto={type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter},rtB=new THREE.WebGLRenderTarget(2,2,rto),rtF=new THREE.WebGLRenderTarget(2,2,rto);backMat.uniforms.uTexture.value=rtB.texture;frontMat.uniforms.uTexture.value=rtF.texture;
+/* 立方体:外部模型会被页面安全策略拦截,按规格使用内置圆角立方体 */
+const scene=new THREE.Scene(),pivot=new THREE.Group(),spinner=new THREE.Group(),cube=new THREE.Mesh(new RoundedBoxGeometry(1,1,1,8,.12),frontMat);
+spinner.add(cube);pivot.add(spinner);scene.add(pivot);spinner.rotation.set(-.42,.62,.18);
+function layout(){const W=hero.clientWidth,H=hero.clientHeight,D=Math.min(devicePixelRatio||1,2),mob=W<768||W/H<1;renderer.setPixelRatio(D);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();
+rtB.setSize(W*D,H*D);rtF.setSize(W*D,H*D);[frontMat,backMat].forEach(m=>m.uniforms.uResolution.value.set(W*D,H*D));drawText(W,H,D);
+const visH=2*Math.tan(THREE.MathUtils.degToRad(15))*10,visW=visH*cam.aspect,sx=mob?.5:.517,sy=mob?.45:.488;pivot.position.set((sx-.5)*visW,(.5-sy)*visH,0);pivot.scale.setScalar(Math.min(H*.44,W*(mob?.45:.29))/H*visH)}
+/* 交互:拖动 + 惯性 + 空闲漂移 + 箭头 90° 旋转 */
+const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),AY=new THREE.Vector3(0,1,0),AX=new THREE.Vector3(1,0,0);
+const rot=(dx,dy)=>{spinner.quaternion.premultiply(qa.setFromAxisAngle(AY,dx)).premultiply(qb.setFromAxisAngle(AX,dy))};
+let drag=false,lx=0,ly=0,lt=0,vx=0,vy=0,rel=-1e9,spin=0,visible=true;
+cvs.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;lt=performance.now();vx=vy=0;spin=0;cvs.setPointerCapture(e.pointerId);cvs.classList.add('dragging')});
+cvs.addEventListener('pointermove',e=>{if(!drag)return;const now=performance.now(),dx=(e.clientX-lx)*.008,dy=(e.clientY-ly)*.008,k=16.67/Math.max(now-lt,1);lx=e.clientX;ly=e.clientY;lt=now;rot(dx,dy);vx=dx*k;vy=dy*k});
+const up=()=>{if(!drag)return;drag=false;rel=performance.now();cvs.classList.remove('dragging')};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
+document.getElementById('prev').onclick=()=>{vx=vy=0;spin=-Math.PI/2};document.getElementById('next').onclick=()=>{vx=vy=0;spin=Math.PI/2};
+document.querySelectorAll('.dot').forEach(d=>d.onclick=()=>{document.querySelectorAll('.dot').forEach(x=>x.classList.toggle('active',x===d))});
+document.getElementById('goCmp').onclick=()=>{const b=document.querySelectorAll('#nav button');if(b[8])b[8].click()};
+new IntersectionObserver(([e])=>{visible=e.isIntersecting}).observe(hero);
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05);last=now;if(!visible)return;
+if(!drag){const f=dt*60;rot(vx*f,vy*f);const dm=Math.pow(.94,f);vx*=dm;vy*=dm;const bl=Math.min(1,Math.max(0,((performance.now()-rel)/1000-.6)/1));rot(.0035*bl*f,.0012*bl*f)}
+if(spin){const st=spin*Math.min(1,.09*dt*60);rot(st,0);spin-=st;if(Math.abs(spin)<.0005)spin=0}
+renderer.setRenderTarget(rtB);renderer.autoClear=true;renderer.render(bgScene,cam);
+renderer.setRenderTarget(rtF);renderer.autoClear=true;renderer.render(bgScene,cam);renderer.autoClear=false;cube.material=backMat;renderer.render(scene,cam);
+renderer.setRenderTarget(null);renderer.autoClear=true;renderer.render(bgScene,cam);renderer.autoClear=false;renderer.clearDepth();cube.material=frontMat;renderer.render(scene,cam)}
+addEventListener('resize',layout);document.fonts.addEventListener('loadingdone',layout);
+Promise.race([Promise.all([document.fonts.load('800 100px Poppins'),document.fonts.ready]),new Promise(r=>setTimeout(r,2500))]).then(()=>{layout();window.__heroOK=true;loader.classList.add('done');requestAnimationFrame(frame)});
+</script>
+</body>
+</html>
